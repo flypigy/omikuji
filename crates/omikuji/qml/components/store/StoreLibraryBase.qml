@@ -29,11 +29,11 @@ Item {
     readonly property bool modelSearchable: storeModel && storeModel.set_search !== undefined
     readonly property int virtualizeThreshold: root.modelSearchable ? 120 : 2147483647
     // store grids always use the 180px base card
-    readonly property int cardPixelWidth: Math.round(180 * root.cardZoom)
+    readonly property int cardWidth: Math.round(180 * root.cardZoom)
     // the virtual grid needs a uniform cell height; store covers are fixed-ratio art.
-    // derived from cardPixelWidth so it matches styledHeight's width-based math exactly
+    // derived from cardWidth so it matches styledHeight's width-based math exactly
     readonly property real uniformCardHeight: {
-        const w = root.cardPixelWidth
+        const w = root.cardWidth
         if (root.cardStyle === "frameless") return Math.round(w * 4 / 3) + 40
         if (root.cardStyle === "fit") return Math.round(290 * w / 180)
         return Math.round(240 * w / 180)
@@ -160,7 +160,7 @@ Item {
                 required property var modelData
                 required property int index
 
-                width: storeGrid.cardPixelWidth
+                width: storeGrid.cardWidth
                 // windowed grid needs uniform cells; store covers are fixed-ratio art
                 height: storeGrid.virtualized ? root.uniformCardHeight : styledHeight
                 cardStyle: root.cardStyle

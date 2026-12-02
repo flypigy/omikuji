@@ -20,16 +20,12 @@ Item {
     property real maxWidth: 440
     property real demandWidth: 0
     readonly property real logDemandWidth: 800
-    property Component leftPanel: null
-    property Component rightPanel: null
-    property bool panelsShown: false
-    property real leftPanelWidth: 300
-    property real rightPanelWidth: 460
-
-    readonly property real _panelGap: Theme.space.lg
-    readonly property real _sideSpace: (width - cardWrap.width) / 2 - _panelGap - Theme.space.lg
-    readonly property real _leftW: leftPanel !== null && _sideSpace >= 140 ? Math.min(leftPanelWidth, _sideSpace) : 0
-    readonly property real _rightW: rightPanel !== null && _sideSpace >= 140 ? Math.min(rightPanelWidth, _sideSpace) : 0
+    readonly property real wideDemandWidth: 640
+    property var tabs: []
+    property int currentTab: 0
+    readonly property bool tabbed: tabs.length > 1
+    readonly property var _activeTab: tabs.length > 0 ? tabs[Math.min(currentTab, tabs.length - 1)] : null
+    readonly property Component _activeBody: _activeTab ? _activeTab.body : body
     property bool scrollable: true
     property bool fillHeight: false
     property real preferredHeight: 560
@@ -45,6 +41,7 @@ Item {
     property bool escEnabled: true
 
     property bool resizable: true
+    property bool resizableHeight: true
     property string sizeKey: ""
     property real minWidth: 320
     property real minHeight: 220
@@ -76,11 +73,24 @@ Item {
         easing.type: Theme.ease.standard
     }
 
+    onCurrentTabChanged: {
+        revealAnim.stop()
+        bodyFlick.contentY = 0
+    }
+
+    function _cycleTab(step) {
+        currentTab = (currentTab + step + tabs.length) % tabs.length
+    }
+
     onShownChanged: {
         resizer.markUnsettled()
-        if (shown && sizeKey !== "") resizer.loadSize()
-        if (shown) OverlayStack.push(root)
-        else OverlayStack.pop(root)
+        if (shown) {
+            currentTab = 0
+            if (sizeKey !== "") resizer.loadSize()
+            OverlayStack.push(root)
+        } else {
+            OverlayStack.pop(root)
+        }
     }
 
     Component.onDestruction: OverlayStack.pop(root)
@@ -96,55 +106,7 @@ Item {
         host: root
         scope: cardWrap
         active: root.shown
-        sections: [bodyFlick, footerLeftLoader, actionsLoader]
-    }
-
-    component SidePanel: Item {
-        property alias panelContent: panelLoader.sourceComponent
-        property real panelWidth: 300
-
-        width: panelWidth
-        height: Math.min(panelLoader.implicitHeight + Theme.space.lg * 2, cardWrap.height)
-        opacity: root.panelsShown && panelLoader.sourceComponent !== null && width > 0 ? 1 : 0
-        visible: opacity > 0.01
-
-        Behavior on opacity { NumberAnimation { duration: Theme.dur.md; easing.type: Theme.ease.standard } }
-
-        RectangularShadow {
-            anchors.fill: panelSurf
-            blur: 26
-            radius: panelSurf.radius
-            color: Theme.shadow
-        }
-
-        Squircle {
-            id: panelSurf
-            anchors.fill: parent
-            radius: Theme.radius.xl
-            fillColor: Theme.surface
-        }
-
-        Flickable {
-            id: panelFlick
-            anchors.fill: parent
-            anchors.margins: Theme.space.lg
-            contentWidth: width
-            contentHeight: panelLoader.implicitHeight
-            clip: true
-            boundsBehavior: Flickable.StopAtBounds
-            ScrollBar.vertical: ThinScrollBar {
-                parent: panelFlick.parent
-                anchors.top: panelFlick.top
-                anchors.bottom: panelFlick.bottom
-                anchors.right: parent.right
-                anchors.rightMargin: Theme.space.xs
-            }
-
-            Loader {
-                id: panelLoader
-                width: panelFlick.width
-            }
-        }
+        sections: [folderTabs, bodyFlick, footerLeftLoader, actionsLoader]
     }
 
     Rectangle {
@@ -169,28 +131,42 @@ Item {
     Item {
         id: cardWrap
         property bool isDropdownHost: true
-        anchors.centerIn: parent
-        width: resizer.widthFor(root.maxWidth)
-        height: resizer.heightFor(root.fillHeight ? root.preferredHeight : naturalHeight)
+        x: Math.round((root.width - width) / 2)
+        y: Math.round((root.height - height) / 2 + (root.tabbed ? folderTabs.height / 2 : 0))
+        width: sizeMorph.width
+        height: sizeMorph.height
 
-        Behavior on width { enabled: root.shown && resizer.settled; NumberAnimation { duration: Theme.dur.xl; easing.type: Theme.ease.standard } }
-        Behavior on height { enabled: root.shown && resizer.settled; NumberAnimation { duration: Theme.dur.xl; easing.type: Theme.ease.standard } }
+        SizeMorph {
+            id: sizeMorph
+            targetWidth: resizer.widthFor(root.maxWidth)
+            targetHeight: resizer.heightFor(root.fillHeight ? root.preferredHeight : cardWrap.naturalHeight)
+            animated: root.shown && resizer.settled
+        }
 
         opacity: root.shown ? 1 : 0
         scale: root.shown ? 1 : 0.96
         visible: opacity > 0.01
 
-        Keys.onPressed: (event) => focusTrap.handleKey(event)
+        Keys.onPressed: (event) => {
+            const step = Nav.tabCycleStep(event)
+            if (step === 0 || !root.tabbed || !focusTrap.onTop) {
+                focusTrap.handleKey(event)
+                return
+            }
+            root._cycleTab(step)
+            event.accepted = true
+        }
 
         readonly property bool footerActive: actionsLoader.active || footerLeftLoader.active
         readonly property real footerHeight: Math.max(
             actionsLoader.active ? actionsLoader.implicitHeight : 0,
             footerLeftLoader.active ? footerLeftLoader.implicitHeight : 0)
         readonly property real naturalHeight: header.height + bodyLoader.implicitHeight
+            + (errorChip.visible ? errorChip.height + Theme.space.md : 0)
             + Theme.space.lg * 2 + (footerActive ? footerHeight + Theme.space.xl : 0)
 
         Behavior on opacity { NumberAnimation { duration: Theme.dur.xl; easing.type: Theme.ease.standard } }
-        Behavior on scale { NumberAnimation { duration: Theme.dur.xl; easing.type: Theme.ease.emphasized; easing.overshoot: Theme.ease.overshoot } }
+        Behavior on scale { BounceAnimation {} }
 
         RectangularShadow {
             anchors.fill: card
@@ -204,6 +180,7 @@ Item {
             id: card
             anchors.fill: parent
             radius: Theme.radius.xl * (1 - resizer.hugT)
+            squareTopLeft: root.tabbed
             fillColor: Theme.surface
         }
 
@@ -214,20 +191,15 @@ Item {
             onWheel: (wheel) => wheel.accepted = true
         }
 
-        SidePanel {
-            panelContent: root.leftPanel
-            panelWidth: root._leftW
-            anchors.right: parent.left
-            anchors.rightMargin: root._panelGap
-            anchors.top: parent.top
-        }
-
-        SidePanel {
-            panelContent: root.rightPanel
-            panelWidth: root._rightW
-            anchors.left: parent.right
-            anchors.leftMargin: root._panelGap
-            anchors.top: parent.top
+        FolderTabs {
+            id: folderTabs
+            visible: root.tabbed
+            anchors.bottom: card.top
+            anchors.bottomMargin: -1
+            tabs: root.tabs
+            currentIndex: root.currentTab
+            fill: Theme.surface
+            onSelected: (index) => root.currentTab = index
         }
 
         Item {
@@ -315,7 +287,7 @@ Item {
                 width: bodyFlick.width
                 height: root.fillHeight ? bodyFlick.height : implicitHeight
                 active: cardWrap.visible
-                sourceComponent: root.body
+                sourceComponent: root._activeBody
             }
         }
 
@@ -342,10 +314,12 @@ Item {
         ResizeGrips {
             id: resizer
             visible: root.resizable
+            resizableHeight: root.resizableHeight && !root.tabbed
+            frameMargin: Theme.space.xxl * 2 + (root.tabbed ? folderTabs.height * 2 : 0)
             sizeKey: root.sizeKey
             minWidth: root.minWidth
             minHeight: root.minHeight
-            demandW: root.demandWidth
+            demandW: Math.max(root.demandWidth, root._activeTab?.demandWidth ?? 0)
             demandH: root.fillHeight ? 0 : cardWrap.naturalHeight
         }
     }

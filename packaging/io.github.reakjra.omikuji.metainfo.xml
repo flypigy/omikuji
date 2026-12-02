@@ -24,6 +24,25 @@
     </p>
   </description>
   <releases>
+    <release version="0.22.0" date="2026-12-01">
+      <description>
+        <ul>
+          <li>Games save files backups for prefixes and native games (noisette)</li>
+          <li>Multiple cards selection (and drag) in library</li>
+          <li>Ctrl+F keybind to focus the search bar</li>
+          <li>Error dialog when launching a game with an empty executable field</li>
+          <li>New category icons</li>
+          <li>Tabs for Epic and GOG install dialogs (Install, About, System Requirements)</li>
+          <li>Tweaked some svg icons</li>
+          <li>Keep VKD3D toggle dimmed on DXVK disabled</li>
+          <li>Skip nightlies on Proton-Cachyos Latest on default</li>
+          <li>Disabled Protonfixes for helpers and companions</li>
+          <li>Fixed card widths</li>
+          <li>Fixed hiding Epic Games marketplace items from the store</li>
+          <li>Fixed proper prefixes sizes in Ofuda</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.21.0" date="2026-11-16">
       <description>
         <ul>
@@ -591,35 +610,35 @@
   </branding>
   <screenshots>
     <screenshot type="default">
-      <image>https://raw.githubusercontent.com/omikuji-launcher/omikuji/b2ac5b9316447740d5f37208211b0713e9ee4dfe/docs/screenshots/main_library.png</image>
+      <image>https://raw.githubusercontent.com/omikuji-launcher/omikuji/0953be35c5b747abb411cf1909999bf90896dca4/docs/screenshots/main_library.png</image>
       <caption>Library</caption>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/omikuji-launcher/omikuji/b2ac5b9316447740d5f37208211b0713e9ee4dfe/docs/screenshots/edit_page.png</image>
+      <image>https://raw.githubusercontent.com/omikuji-launcher/omikuji/0953be35c5b747abb411cf1909999bf90896dca4/docs/screenshots/edit_page.png</image>
       <caption>Edit Game</caption>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/omikuji-launcher/omikuji/b2ac5b9316447740d5f37208211b0713e9ee4dfe/docs/screenshots/epic_games_store.png</image>
+      <image>https://raw.githubusercontent.com/omikuji-launcher/omikuji/0953be35c5b747abb411cf1909999bf90896dca4/docs/screenshots/epic_games_store.png</image>
       <caption>Epic Games Store</caption>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/omikuji-launcher/omikuji/b2ac5b9316447740d5f37208211b0713e9ee4dfe/docs/screenshots/epic_games_store_download.png</image>
+      <image>https://raw.githubusercontent.com/omikuji-launcher/omikuji/0953be35c5b747abb411cf1909999bf90896dca4/docs/screenshots/epic_games_store_download.png</image>
       <caption>Epic Install Dialog</caption>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/omikuji-launcher/omikuji/b2ac5b9316447740d5f37208211b0713e9ee4dfe/docs/screenshots/gacha_store.png</image>
+      <image>https://raw.githubusercontent.com/omikuji-launcher/omikuji/0953be35c5b747abb411cf1909999bf90896dca4/docs/screenshots/gacha_store.png</image>
       <caption>Gacha Store</caption>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/omikuji-launcher/omikuji/b2ac5b9316447740d5f37208211b0713e9ee4dfe/docs/screenshots/gacha_store_download.png</image>
+      <image>https://raw.githubusercontent.com/omikuji-launcher/omikuji/0953be35c5b747abb411cf1909999bf90896dca4/docs/screenshots/gacha_store_download.png</image>
       <caption>Gacha Install Dialog</caption>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/omikuji-launcher/omikuji/b2ac5b9316447740d5f37208211b0713e9ee4dfe/docs/screenshots/settings_page_interface.png</image>
+      <image>https://raw.githubusercontent.com/omikuji-launcher/omikuji/0953be35c5b747abb411cf1909999bf90896dca4/docs/screenshots/settings_page_interface.png</image>
       <caption>Interface Settings</caption>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/omikuji-launcher/omikuji/b2ac5b9316447740d5f37208211b0713e9ee4dfe/docs/screenshots/settings_page_components.png</image>
+      <image>https://raw.githubusercontent.com/omikuji-launcher/omikuji/0953be35c5b747abb411cf1909999bf90896dca4/docs/screenshots/settings_page_components.png</image>
       <caption>Components Settings</caption>
     </screenshot>
   </screenshots>

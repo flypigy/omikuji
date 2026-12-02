@@ -220,7 +220,7 @@ mhhhhhhhh).
 
 \- **Wine / Proton**: auto-detects Steam-installed Protons, plus you can add your own fetcher for your preferred version in the settings in order to download them directly from the app.
 
-\- **Translation layers**: DXVK, VKD3D, DXVK-NVAPI. Auto-fetched from upstream releases (or you can build them from master with the [build-components scripts](scripts/build-component.sh) as re-usable versions in app).
+\- **Translation layers**: DXVK, VKD3D, DXVK-NVAPI releases (or you can build them from master with the [build-components scripts](scripts/build-component.sh) as re-usable versions in app).
 
 \- **Wine Prefix Manager (Ofuda)**: create, prep and manages prefixes from the settings page. (cmon ofuda is such a cool name)
 
@@ -229,6 +229,8 @@ mhhhhhhhh).
 \- **Community scripts**: [Community TOML scripts](https://github.com/omikuji-launcher/omikuji-scripts) that you can run from the launcher. (Hey, they can do a lot! Install launchers, add games entries, kiss you on the lips)
 
 \- **Console mode**: controller driven UI. With glsl shaders backgrounds! crazy right?
+
+\- **Games savedata**: You can backup native or wine games' save files! and even deploy back in their folders/prefixes! With snapshots also!!!! ([noisette](https://github.com/reakjra/noisette))
 
 \- **Other things that dont need a mention**: SteamGridDB art fetch, shortcuts, Discord RPC, dll/env sets (i love these i need to flex them), cards order/filters, logs regex highlight, customizable look (svgs fill, modals sizes, colors, fonts, etc.), customizable paths (runners, prefixes, scripts, cache, etc.), keyboard & controller navigation
 

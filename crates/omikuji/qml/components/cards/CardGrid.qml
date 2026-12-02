@@ -18,7 +18,7 @@ Item {
     readonly property int count: root.virtualized ? virtualView.count : repeater.count
     // delegates must bind their width to this, not 180*zoom: the fractional product
     // can exceed the flow's rounded column math and push the last column onto a new row
-    readonly property int cardPixelWidth: Math.round(root.cardBaseWidth * root.cardZoom)
+    readonly property int cardWidth: Math.round(root.cardBaseWidth * root.cardZoom)
     property Component delegate: null
 
     property Component headerComponent: null
@@ -39,12 +39,13 @@ Item {
     property int keyIndex: -1
     readonly property bool navFocused: gridFlick.activeFocus
     readonly property int columns: grid.colsToUse
+    readonly property bool reorderLifted: keyReorder.lifted
 
     // the first layout after a reveal places cards built while hidden
     property bool _laidOutVisible: false
     onVisibleChanged: if (!visible) _laidOutVisible = false
 
-    signal keyNavMoved(int index)
+    signal keyNavMoved(int index, int modifiers)
     signal keyNavActivated(int index)
 
     property bool reorderEnabled: false
@@ -107,10 +108,10 @@ Item {
         return top + card.height > 0 && top < gridFlick.height
     }
 
-    function _moveTo(i) {
+    function _moveTo(i, modifiers = Qt.NoModifier) {
         keyIndex = i
         Nav.ensureVisible(gridFlick, repeater.itemAt(i), 20)
-        keyNavMoved(i)
+        keyNavMoved(i, modifiers)
     }
 
     function _step(pos, count, key) {
@@ -142,7 +143,7 @@ Item {
         }
         const next = pos === -1 ? 0 : _step(pos, vis.length, event.key)
         event.accepted = next >= 0
-        if (event.accepted) _moveTo(vis[next])
+        if (event.accepted) _moveTo(vis[next], event.modifiers)
     }
 
     Loader {
@@ -237,20 +238,24 @@ Item {
             z: 1
 
             // width shrinks to exactly N full cards so the last partial row sits left-aligned
-            property int cardW: root.cardPixelWidth
             readonly property int sidePad: 12
             property int avail: Math.max(0, parent.width - sidePad * 2)
-            property int maxCols: Math.max(1, Math.floor((avail + root.cardSpacing) / (cardW + root.cardSpacing)))
-            property int colsToUse: Math.max(1, Math.min(maxCols, repeater.count))
+            property int maxCols: Math.max(1, Math.floor((avail + root.cardSpacing) / (root.cardWidth + root.cardSpacing)))
+            property int colsToUse: Math.max(1, Math.min(maxCols, visibleChildren.filter(c => c !== repeater).length))
             // a Flow never reflows children hidden while it was, the spare pixel forces it on show
-            width: colsToUse * cardW + (colsToUse - 1) * root.cardSpacing + (root.visible ? 0 : 1)
+            width: colsToUse * root.cardWidth + (colsToUse - 1) * root.cardSpacing + (root.visible ? 0 : 1)
             x: {
                 if (root.cardFlow === "center") return Math.max(sidePad, (parent.width - width) / 2)
                 if (root.cardFlow === "right") return Math.max(sidePad, parent.width - width - sidePad)
                 return sidePad
             }
 
-            onPositioningComplete: root._laidOutVisible = root.visible
+            Behavior on x {
+                enabled: root._laidOutVisible
+                NumberAnimation { duration: Theme.dur.lg; easing.type: Theme.ease.standard }
+            }
+
+            onPositioningComplete: root._laidOutVisible = root.visible && avail > 0
 
             move: Transition {
                 enabled: root._laidOutVisible
@@ -316,7 +321,7 @@ Item {
             easing.type: Theme.ease.standard
         }
 
-        readonly property int cardW: root.cardPixelWidth
+        readonly property int cardW: root.cardWidth
         readonly property int cardH: root.virtualCardHeight > 0
             ? Math.round(root.virtualCardHeight)
             : Math.round(root.cardBaseHeight * root.cardZoom)

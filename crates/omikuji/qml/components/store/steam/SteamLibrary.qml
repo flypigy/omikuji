@@ -59,7 +59,7 @@ Item {
             required property var modelData
             required property int index
 
-            width: cardGrid.cardPixelWidth
+            width: cardGrid.cardWidth
             height: styledHeight
             cardStyle: root.cardStyle
             elevation: root.cardElevation
